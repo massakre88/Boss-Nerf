@@ -1,0 +1,260 @@
+BOSS NERF 1.1.1 — SPT 5.0.0 / 5.0.1 (PT-PT)
+======================================
+
+Mod exclusivamente de servidor para Single Player Tarkov / Tushonka 5.0.0 ou 5.0.1.
+Inclui a DLL compilada, configuração individual e código-fonte C#.
+Não precisas de instalar o SDK .NET para jogar com a DLL fornecida.
+
+INSTALAÇÃO
+----------
+1. Fecha o jogo, o launcher e o servidor.
+   Se atualizares da versão anterior, substitui apenas BossNerf.dll
+   para manteres a tua configuração. O modo silencioso fica ativo
+   por omissão mesmo com o config antigo. Não instales duas DLLs.
+   Os três novos bots são acrescentados em memória com os valores
+   padrão se usares a configuração antiga. Ver SECÇÃO SEASON 2.
+2. Faz uma cópia de segurança dos perfis e da pasta de mods.
+3. Extrai a pasta SPT_Runtime deste ZIP para a raiz da tua instalação
+   SPT (a pasta que contém SPT_Runtime). Aceita a junção das pastas.
+   Alternativamente, copia apenas a pasta BossNerf para
+   SPT_Runtime\user\mods.
+4. Confirma que tens exatamente estes dois ficheiros:
+   <SPT>\SPT_Runtime\user\mods\BossNerf\BossNerf.dll
+   <SPT>\SPT_Runtime\user\mods\BossNerf\config.json
+   Não copies a DLL para BepInEx/plugins.
+5. Inicia o servidor normalmente. Procura no log:
+   [Boss Nerf] Applied to 40 boss/guard templates. (com o Season Backport);
+   sem o Backport: 37, se todos os IDs estiverem ativos.
+   Se um ID padrão estiver ausente, o servidor avisa e ignora esse ID.
+   Os IDs opcionais do Backport são ignorados se não estiver instalado.
+6. Inicia o jogo e entra numa NOVA raid.
+
+COMPATIBILIDADE
+---------------
+Destinado aos servidores estáveis SPT 5.0.0 e 5.0.1.
+Não é um mod para 4.x nem para o Tarkov online. O manifesto aceita
+as duas versões verificadas, sem desativar a validação do servidor.
+Se tiveres outra versão, confirma o número apresentado no arranque.
+Não contém dependências de terceiros adicionais; os pacotes da API
+utilizados na compilação já fazem parte do servidor.
+Não é necessária nenhuma modificação do cliente.
+
+CONFIGURAÇÃO
+------------
+Abre config.json com o Bloco de Notas, VS Code ou Notepad++.
+Usa ponto decimal (0.60, não 0,60). Não adiciones comentários ao JSON.
+Guarda o ficheiro e reinicia o servidor e o jogo antes de nova raid.
+Toda a configuração é validada antes de se alterarem os modelos.
+Se houver um erro de sintaxe ou um ID proibido, nenhuma alteração é
+aplicada por este mod. Consulta o log do servidor.
+
+"enabled" no topo: true = ligado, false = desligado.
+"verboseLogging": false (padrão) = apenas uma linha de resumo no
+arranque normal, mais avisos/erros quando necessários; true = detalhes
+individuais de cada boss ou guarda-costas. Se o teu config anterior
+não tiver esta opção, o modo silencioso é automaticamente usado.
+Não altera os nerfs nem a compatibilidade Season Backport.
+"enabled" em cada ID: permite desligar apenas esse bot.
+Se apagares um ID de roles no config novo (schemaVersion 2), ele não
+será alterado. Para configurar os novos bots no ficheiro antigo,
+usa a secção seguinte.
+
+                     Boss / Goons       Guarda-costas
+healthMultiplier         0.60               0.75
+damageMultiplier         0.75               0.85
+spreadMultiplier         1.40               1.20
+firstContactExtraSeconds 0.35               0.20
+
+healthMultiplier: multiplica a vida mínima/máxima das sete partes
+do corpo (todas as variantes de vida). 0.60 = menos 40% de HP,
+arredondado ao inteiro mais próximo, com mínimo 1 para HP positivo.
+Intervalo 0.10–1.00. 1.00 = original.
+Por exemplo, o Killa padrão de 890 HP fica com 534 HP.
+
+damageMultiplier: multiplica Core.DamageCoeff, o coeficiente de dano
+na dificuldade do bot. 0.75 = menos 25% nesse coeficiente. Não altera
+o dano-base das munições, das armas ou do jogador. Intervalo 0.10–1.00.
+
+spreadMultiplier: multiplica a dispersão do tiro nas propriedades
+Core.ScatteringPerMeter, Core.ScatteringClosePerMeter, Scattering.MinScatter,
+WorkingScatter e MaxScatter. 1.40 = mais 40% nesses parâmetros de dispersão
+(não significa exatamente 40% menos acertos). Intervalo 1.00–3.00.
+
+firstContactExtraSeconds: acrescenta segundos ao atraso existente de
+primeira mira (Aiming.FirstContactAddSec) e, se for positivo, define a sua
+probabilidade para 100%. Com 0.00 não altera tempo nem probabilidade.
+Intervalo 0–3 segundos. Não é um atraso garantido em todos os comportamentos
+do bot, apenas o parâmetro nativo de primeira mira.
+
+As opções de IA aplicam-se às dificuldades que existirem no modelo
+(easy, normal, hard, impossible). Campos inexistentes ou negativos
+(sentinelas) são preservados em vez de inventar valores.
+
+SEASON 2 BACKPORT (1.0.0-pre1)
+---------------------------
+O backport é opcional. O Boss Nerf funciona com ou sem ele.
+Novos IDs exatos encontrados no índice do arquivo e confirmados
+na DLL de servidor original do Season Backport:
+  bosspovadyr          Povodyr/Povadyr (boss; mesmos valores dos bosses)
+  followerpovadyr      Guarda (mesmos valores dos guardas)
+  followerpovadyrphantom Guarda Phantom (mesmos valores dos guardas)
+Não foram encontrados outros novos ficheiros de bot no arquivo.
+Os ficheiros de outros bots nesse mod são alterações/replacements
+dos IDs existentes, não novos tipos.
+
+O backport insere esses bots em BotTable.Types antes do Boss Nerf
+(prioridade de carregamento 100002 vs. 1000100). O router de
+dificuldade do Backport também consulta BotTable.Types.BotDifficulty.
+Assim não se acrescentou uma dependência obrigatória nem um patch
+ao backport. Não é preciso alterar a ordem manualmente.
+O Boss Nerf não muda a lista de bots nem configura o spawn do mapa.
+
+Se mantiveres o config antigo (sem schemaVersion), o Boss Nerf
+adiciona em memória os 3 IDs novos em falta, com os valores padrão.
+Os 37 IDs antigos mantêm exatamente as definições que já tinhas.
+O ficheiro antigo em disco não é modificado.
+Para personalizá-los, abre o config.json novo fornecido neste ZIP
+e copia os 3 objetos para o teu roles, ou usa o script opcional
+ATUALIZAR-CONFIG.ps1 para acrescentar as três entradas ao teu
+config antigo. Não substitui valores que já existam.
+Com o servidor fechado, no PowerShell da pasta extraída, usa:
+.\ATUALIZAR-CONFIG.ps1 -ConfigPath "C:\SPT\SPT_Runtime\user\mods\BossNerf\config.json"
+(adapta o caminho). O script faz uma cópia de segurança.
+O script PowerShell não foi executado neste ambiente; a migração
+em memória da DLL foi testada e não precisa do script.
+O config novo tem "schemaVersion": 2; nele podes remover qualquer ID
+ou definir "enabled": false sem o mod recriar esse ID.
+
+Descarrega e instala o Season Backport separadamente, se o quiseres.
+Este ZIP não inclui nem redistribui conteúdo ou DLLs do Backport.
+
+COMO IDENTIFICAR CADA BOSS
+------------------------
+bosskilla         Killa
+bosstagilla       Tagilla
+bossbully         Reshala
+followerbully     Guarda de Reshala
+bosskojaniy       Shturman
+followerkojaniy   Guarda de Shturman
+bossgluhar        Glukhar
+followergluharassault / scout / security: tipos de guarda de Glukhar
+bosssanitar       Sanitar
+followersanitar   Guarda de Sanitar
+bossknight        Knight (Goons)
+followerbigpipe   Big Pipe (Goons, tratado como boss)
+followerbirdeye   Birdeye (Goons, tratado como boss)
+bossboar          Kaban
+bossboarsniper    Variante de Kaban / sniper (mesma força de boss)
+followerboar / boarclose1 / boarclose2: guardas de Kaban
+bosskolontay      Kollontay
+followerkolontayassault / security: tipos de guarda de Kollontay
+bosspartisan      Partisan
+bosszryachiy      Zryachiy
+followerzryachiy  Guarda de Zryachiy
+
+Todos os outros IDs de boss/guarda presentes na base da versão 5.0.0,
+incluindo variantes de eventos e de laboratório, têm opção própria.
+Abrange 37 IDs originais e 3 IDs opcionais do Season Backport (40 no total). Os nomes de variantes não identificadas acima são os
+IDs exatos do servidor. Alguns personagens partilham um mesmo ID:
+se o servidor os diferencia apenas pela dificuldade, não é possível
+separá-los individualmente nesta versão do Boss Nerf.
+
+SE QUISERES AJUSTAR A DIFICULDADE
+--------------------------------
+Exemplo: queres um Killa ainda mais fácil? Muda apenas as opções
+dentro de "bosskilla":
+  "healthMultiplier": 0.45,
+  "damageMultiplier": 0.60,
+  "spreadMultiplier": 1.6,
+  "firstContactExtraSeconds": 0.5
+Para manter um boss original, usa "enabled": false nesse ID.
+Para desligar apenas a IA, põe dano e dispersão em 1.0 e atraso em 0.0.
+
+O QUE O MOD NÃO ALTERA
+----------------------
+PMCs normais, Scavs normais, Raiders, Rogues e cultistas normais.
+Não edita itens, loot, equipamento, armaduras, spawn, probabilidade de
+aparecimento, recompensas, XP, perfil do jogador, energia ou hidratação.
+Apenas altera os modelos permitidos de bots na base em memória do servidor.
+Pode haver efeitos indiretos de combate (por exemplo, o boss morrer antes
+de usar medicamentos); não são alterações ao sistema de loot ou spawn.
+As alterações desaparecem ao reiniciar sem o mod.
+
+SAIN, SVM E OUTROS MODS
+----------------------
+Não é obrigatório usar SAIN ou SVM. Outros mods que mudem a vida, dano,
+dispersão ou IA podem sobrepor-se ou acumular os efeitos.
+Se usares SAIN, os parâmetros de mira e reação podem ser ignorados pelo
+cliente. O coeficiente de dano também depende da lógica do cliente e
+pode não afetar granadas, melee ou dano especial.
+Não foi testada compatibilidade com SAIN, SVM, Fika ou outros mods.
+Para diagnosticar problemas, experimenta Boss Nerf sozinho primeiro.
+
+VALIDAÇÃO EFETUADA
+Nesta revisão: testes de registo silencioso/detalhado, resumo único,
+validacao de avisos e erros e preservação dos nerfs com as APIs 5.0.0
+e 5.0.1. O servidor/jogo completo não foi executado nesta revisão.
+
+------------------
+Compilação .NET 10 e testes com os pacotes oficiais SPTushonka 5.0.0
+e 5.0.1; a DLL distribuída usa a referência 5.0.0 (mínimo suportado).
+Verificação do código-fonte do servidor nas duas tags, incluindo o
+validador de versões. Testada a aceitação de 5.0.0 e 5.0.1 com a própria
+classe SemVer da API, e rejeição de versões fora desse intervalo.
+Testes automatizados com as classes reais da API: configuração,
+lista de IDs, rejeição de valores inválidos, sete partes do corpo e
+múltiplas variantes, dano, dispersão, primeiro contacto nos quatro níveis
+de dificuldade, preservação da instância original e do inventário,
+configuração neutra e guarda com valores independentes.
+A integração com o Backport foi verificada estaticamente a partir
+do índice do arquivo e da DLL de servidor original, sem executar
+a DLL externa. Os 3 novos IDs e a ordem de carregamento foram
+confirmados, mas o conteúdo dos JSONs individuais do Backport não
+foi lido (está num bloco sólido de vários GB). Assim, o efeito dos
+campos de IA depende da sua presença e aplicação no cliente.
+Testados ainda os defaults, a migração de config anterior e a
+compatibilidade dos novos IDs com as duas versões da API.
+
+Não foi possível iniciar um servidor SPT completo nem jogar uma raid
+neste ambiente. Assim, o comportamento efetivo da IA, a aplicação
+do dano pelo cliente e a integração com outros mods ainda carecem
+de teste no teu SPT. A compilação não substitui esse teste no jogo.
+
+Foram também verificados os 37 ficheiros de bot na tag oficial: todos
+contêm as quatro dificuldades e os campos de dano, dispersão e
+primeiro contacto utilizados nesta implementação.
+
+DESINSTALAÇÃO
+-------------
+Fecha o jogo e o servidor. Remove SPT_Runtime\user\mods\BossNerf
+(ou põe enabled = false no topo de config.json). Reinicia.
+Não há alterações persistentes aos perfis feitas por este mod.
+
+CÓDIGO-FONTE
+------------
+Pasta src/BossNerf e tests/BossNerf.Tests.
+Para recompilar, instala o SDK .NET 10, abre PowerShell nesta pasta
+e executa .\COMPILAR.ps1 (se preferires, executa manualmente os comandos
+dotnet desse ficheiro; não é necessário mudar as políticas do Windows).
+A DLL resultante copia-se para a pasta de instalação incluída no ZIP.
+O projeto referencia por omissão a versão 5.0.0 dos pacotes NuGet.
+Para testar a API 5.0.1: dotnet build -p:SptApiVersion=5.0.1 (na pasta
+do projeto). A DLL fornecida mantém a referência mínima 5.0.0.
+Não copies dlls da API para a pasta do mod: estão no próprio servidor.
+
+REFERÊNCIAS DA API
+------------------
+https://github.com/SP-Tushonka/server-csharp/tree/5.0.0
+https://github.com/SP-Tushonka/server-csharp/tree/5.0.1
+Tag 5.0.1, commit e29211caea9e0fca37bba4c7ae0faf9b56fb35a0.
+Tag 5.0.0, commit 6f2bddd035449453e587eee8ab6ac26eded39c92.
+Modelos BotTable, BotType, MinMax, BotGlobalCoreSettings,
+BotGlobalsScatteringSettings, BotGlobalAimingSettings; BotHelper,
+BotDifficultyHelper, BotGenerator, IOnLoad e IModMetadata.
+https://wiki.sp-tushonka.com/modding/SPT_50_Modding
+https://www.nuget.org/packages/SPTushonka.Server.Core/5.0.0
+https://www.nuget.org/packages/SPTushonka.DI/5.0.0
+https://www.nuget.org/packages/SPTushonka.Common/5.0.0
+
+Backport analisado:
+https://patcher.sp-tushonka.com/mods/SeasonBackport-1.0.0-pre1.7z
